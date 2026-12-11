@@ -1,0 +1,675 @@
+{
+  "$schema": "./table-schema.schema.json",
+  "app": "Hands_on_Tutorial - Ch06 - end.qvf",
+  "source": "Script de chargement extrait du QVF (lab 01) ; types et nombres de lignes déduits des données du QVF (tools/qvf_to_parquet.py).",
+  "tables": [
+    {
+      "name": "Mapping_ProductSupplier",
+      "role": "mapping",
+      "sourceQvd": "Products.QVD",
+      "fields": [
+        {
+          "name": "ProductID"
+        },
+        {
+          "name": "SupplierID"
+        }
+      ],
+      "joins": []
+    },
+    {
+      "name": "Orders",
+      "role": "table",
+      "sourceQvd": "Orders.QVD",
+      "fields": [
+        {
+          "name": "OrderID",
+          "type": "integer"
+        },
+        {
+          "name": "CustomerID",
+          "type": "string"
+        },
+        {
+          "name": "EmployeeID",
+          "type": "integer"
+        },
+        {
+          "name": "OrderDate",
+          "expression": "addyears(OrderDate,20)",
+          "type": "date"
+        },
+        {
+          "name": "RequiredDate",
+          "expression": "addyears(RequiredDate,20)",
+          "type": "date"
+        },
+        {
+          "name": "ShippedDate",
+          "expression": "addyears(ShippedDate,20)",
+          "type": "date"
+        },
+        {
+          "name": "ShipperID",
+          "sourceField": "ShipVia",
+          "type": "integer"
+        },
+        {
+          "name": "Freight",
+          "type": "double"
+        },
+        {
+          "name": "ShipName",
+          "type": "string"
+        },
+        {
+          "name": "ShipAddress",
+          "type": "string"
+        },
+        {
+          "name": "ShipCity",
+          "type": "string"
+        },
+        {
+          "name": "ShipRegion",
+          "type": "string"
+        },
+        {
+          "name": "ShipPostalCode",
+          "type": "string"
+        },
+        {
+          "name": "ShipCountry",
+          "type": "string"
+        }
+      ],
+      "joins": [
+        {
+          "type": "LEFT JOIN",
+          "sourceQvd": "OrderDetails.QVD",
+          "fields": [
+            {
+              "name": "OrderID",
+              "type": "integer"
+            },
+            {
+              "name": "ProductID",
+              "type": "integer"
+            },
+            {
+              "name": "SupplierID",
+              "expression": "ApplyMap('Mapping_ProductSupplier', ProductID, 'N/A')",
+              "type": "integer"
+            },
+            {
+              "name": "UnitPrice",
+              "type": "double"
+            },
+            {
+              "name": "Quantity",
+              "type": "integer"
+            },
+            {
+              "name": "Discount",
+              "type": "double"
+            },
+            {
+              "name": "SalesAmount",
+              "expression": "UnitPrice * Quantity * (1-Discount)",
+              "type": "double"
+            }
+          ]
+        }
+      ],
+      "rowCount": 2155
+    },
+    {
+      "name": "Products",
+      "role": "table",
+      "sourceQvd": "Products.QVD",
+      "fields": [
+        {
+          "name": "ProductID",
+          "type": "integer"
+        },
+        {
+          "name": "ProductName",
+          "type": "string"
+        },
+        {
+          "name": "CategoryID",
+          "type": "integer"
+        },
+        {
+          "name": "QuantityPerUnit",
+          "type": "string"
+        },
+        {
+          "name": "ProductUnitPrice",
+          "sourceField": "UnitPrice",
+          "type": "double"
+        },
+        {
+          "name": "UnitsInStock",
+          "type": "integer"
+        },
+        {
+          "name": "UnitsOnOrder",
+          "type": "integer"
+        },
+        {
+          "name": "ReorderLevel",
+          "type": "integer"
+        },
+        {
+          "name": "Discontinued",
+          "type": "integer"
+        }
+      ],
+      "joins": [
+        {
+          "type": "LEFT JOIN",
+          "sourceQvd": "Categories.QVD",
+          "fields": [
+            {
+              "name": "CategoryID",
+              "type": "integer"
+            },
+            {
+              "name": "CategoryName",
+              "type": "string"
+            },
+            {
+              "name": "Description",
+              "type": "string"
+            },
+            {
+              "name": "Picture",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "rowCount": 77
+    },
+    {
+      "name": "Suppliers",
+      "role": "table",
+      "sourceQvd": "Suppliers.QVD",
+      "fields": [
+        {
+          "name": "SupplierID",
+          "type": "integer"
+        },
+        {
+          "name": "SuppliersCompanyName",
+          "sourceField": "CompanyName",
+          "type": "string"
+        },
+        {
+          "name": "SuppliersContactName",
+          "sourceField": "ContactName",
+          "type": "string"
+        },
+        {
+          "name": "SuppliersContactTitle",
+          "sourceField": "ContactTitle",
+          "type": "string"
+        },
+        {
+          "name": "SuppliersAddress",
+          "sourceField": "Address",
+          "type": "string"
+        },
+        {
+          "name": "SuppliersCity",
+          "sourceField": "City",
+          "type": "string"
+        },
+        {
+          "name": "SuppliersRegion",
+          "sourceField": "Region",
+          "type": "string"
+        },
+        {
+          "name": "SuppliersPostalCode",
+          "sourceField": "PostalCode",
+          "type": "string"
+        },
+        {
+          "name": "SuppliersCountry",
+          "sourceField": "Country",
+          "type": "string"
+        },
+        {
+          "name": "SuppliersPhone",
+          "sourceField": "Phone",
+          "type": "string"
+        },
+        {
+          "name": "SuppliersFax",
+          "sourceField": "Fax",
+          "type": "string"
+        },
+        {
+          "name": "SuppliersHomePage",
+          "sourceField": "HomePage",
+          "type": "string"
+        }
+      ],
+      "joins": [],
+      "rowCount": 29
+    },
+    {
+      "name": "Shippers",
+      "role": "table",
+      "sourceQvd": "Shippers.QVD",
+      "fields": [
+        {
+          "name": "ShipperID",
+          "type": "integer"
+        },
+        {
+          "name": "ShipperCompanyName",
+          "sourceField": "CompanyName",
+          "type": "string"
+        },
+        {
+          "name": "ShipperPhone",
+          "sourceField": "Phone",
+          "type": "string"
+        }
+      ],
+      "joins": [],
+      "rowCount": 3
+    },
+    {
+      "name": "Employees",
+      "role": "table",
+      "sourceQvd": "Employees.QVD",
+      "fields": [
+        {
+          "name": "EmployeeID",
+          "type": "integer"
+        },
+        {
+          "name": "EmployeesLastName",
+          "sourceField": "LastName",
+          "type": "string"
+        },
+        {
+          "name": "EmployeesFirstName",
+          "sourceField": "FirstName",
+          "type": "string"
+        },
+        {
+          "name": "EmployeesTitle",
+          "sourceField": "Title",
+          "type": "string"
+        },
+        {
+          "name": "EmployeesTitleOfCourtesy",
+          "sourceField": "TitleOfCourtesy",
+          "type": "string"
+        },
+        {
+          "name": "EmployeesBirthDate",
+          "sourceField": "BirthDate",
+          "type": "date"
+        },
+        {
+          "name": "EmployeesHireDate",
+          "sourceField": "HireDate",
+          "type": "date"
+        },
+        {
+          "name": "EmployeesAddress",
+          "sourceField": "Address",
+          "type": "string"
+        },
+        {
+          "name": "EmployeesCity",
+          "sourceField": "City",
+          "type": "string"
+        },
+        {
+          "name": "EmployeesRegion",
+          "sourceField": "Region",
+          "type": "string"
+        },
+        {
+          "name": "EmployeesPostalCode",
+          "sourceField": "PostalCode",
+          "type": "string"
+        },
+        {
+          "name": "EmployeesCountry",
+          "sourceField": "Country",
+          "type": "string"
+        },
+        {
+          "name": "EmployeesHomePhone",
+          "sourceField": "HomePhone",
+          "type": "string"
+        },
+        {
+          "name": "EmployeesExtension",
+          "sourceField": "Extension",
+          "type": "string"
+        },
+        {
+          "name": "EmployeesPhoto",
+          "sourceField": "Photo",
+          "type": "string"
+        },
+        {
+          "name": "EmployeesNotes",
+          "sourceField": "Notes",
+          "type": "string"
+        },
+        {
+          "name": "EmployeesReportsTo",
+          "sourceField": "ReportsTo",
+          "type": "integer"
+        },
+        {
+          "name": "EmployeesPhotoPath",
+          "sourceField": "PhotoPath",
+          "type": "string"
+        }
+      ],
+      "joins": [],
+      "rowCount": 9
+    },
+    {
+      "name": "EmployeeTerritories",
+      "role": "table",
+      "sourceQvd": "EmployeeTerritories.QVD",
+      "fields": [
+        {
+          "name": "EmployeeID",
+          "type": "integer"
+        },
+        {
+          "name": "TerritoryID",
+          "type": "string"
+        }
+      ],
+      "joins": [
+        {
+          "type": "LEFT JOIN",
+          "sourceQvd": "Territories.QVD",
+          "fields": [
+            {
+              "name": "TerritoryID",
+              "type": "string"
+            },
+            {
+              "name": "TerritoryDescription",
+              "type": "string"
+            },
+            {
+              "name": "RegionID",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "type": "LEFT JOIN",
+          "sourceQvd": "Region.QVD",
+          "fields": [
+            {
+              "name": "RegionID",
+              "type": "integer"
+            },
+            {
+              "name": "RegionDescription",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "rowCount": 49
+    },
+    {
+      "name": "Customers",
+      "role": "table",
+      "sourceQvd": "Customers.QVD",
+      "fields": [
+        {
+          "name": "CustomerID",
+          "type": "string"
+        },
+        {
+          "name": "CompanyName",
+          "type": "string"
+        },
+        {
+          "name": "ContactName",
+          "type": "string"
+        },
+        {
+          "name": "ContactTitle",
+          "type": "string"
+        },
+        {
+          "name": "Address",
+          "type": "string"
+        },
+        {
+          "name": "City",
+          "type": "string"
+        },
+        {
+          "name": "Region",
+          "type": "string"
+        },
+        {
+          "name": "PostalCode",
+          "type": "string"
+        },
+        {
+          "name": "Country",
+          "type": "string"
+        },
+        {
+          "name": "Phone",
+          "type": "string"
+        },
+        {
+          "name": "Fax",
+          "type": "string"
+        }
+      ],
+      "joins": [
+        {
+          "type": "LEFT JOIN",
+          "sourceQvd": "CustomerCustomerDemo.QVD",
+          "fields": [
+            {
+              "name": "CustomerID",
+              "type": "string"
+            },
+            {
+              "name": "CustomerTypeID",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "type": "LEFT JOIN",
+          "sourceQvd": "CustomerDemographics.QVD",
+          "fields": [
+            {
+              "name": "CustomerTypeID",
+              "type": "string"
+            },
+            {
+              "name": "CustomerDesc",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "rowCount": 91
+    },
+    {
+      "name": "OrderCalendar",
+      "role": "generated",
+      "generatedBy": "CALL CalendarFromField('OrderDate', 'OrderCalendar', 'Order')",
+      "fields": [
+        {
+          "name": "OrderDate",
+          "type": "date"
+        },
+        {
+          "name": "OrderYear",
+          "type": "integer"
+        },
+        {
+          "name": "OrderMonth",
+          "type": "string"
+        },
+        {
+          "name": "OrderMonthYear",
+          "type": "date"
+        },
+        {
+          "name": "OrderDay",
+          "type": "integer"
+        },
+        {
+          "name": "OrderWeekday",
+          "type": "string"
+        }
+      ],
+      "joins": [],
+      "rowCount": 672
+    },
+    {
+      "name": "RequiredCalendar",
+      "role": "generated",
+      "generatedBy": "CALL CalendarFromField('RequiredDate', 'RequiredCalendar', 'Required')",
+      "fields": [
+        {
+          "name": "RequiredDate",
+          "type": "date"
+        },
+        {
+          "name": "RequiredYear",
+          "type": "integer"
+        },
+        {
+          "name": "RequiredMonth",
+          "type": "string"
+        },
+        {
+          "name": "RequiredMonthYear",
+          "type": "date"
+        },
+        {
+          "name": "RequiredDay",
+          "type": "integer"
+        },
+        {
+          "name": "RequiredWeekday",
+          "type": "string"
+        }
+      ],
+      "joins": [],
+      "rowCount": 688
+    },
+    {
+      "name": "ShippedCalendar",
+      "role": "generated",
+      "generatedBy": "CALL CalendarFromField('ShippedDate', 'ShippedCalendar', 'Shipped')",
+      "fields": [
+        {
+          "name": "ShippedDate",
+          "type": "date"
+        },
+        {
+          "name": "ShippedYear",
+          "type": "integer"
+        },
+        {
+          "name": "ShippedMonth",
+          "type": "string"
+        },
+        {
+          "name": "ShippedMonthYear",
+          "type": "date"
+        },
+        {
+          "name": "ShippedDay",
+          "type": "integer"
+        },
+        {
+          "name": "ShippedWeekday",
+          "type": "string"
+        }
+      ],
+      "joins": [],
+      "rowCount": 666
+    }
+  ],
+  "associations": [
+    {
+      "field": "CustomerID",
+      "tables": [
+        "Orders",
+        "Customers"
+      ]
+    },
+    {
+      "field": "EmployeeID",
+      "tables": [
+        "Orders",
+        "Employees",
+        "EmployeeTerritories"
+      ]
+    },
+    {
+      "field": "OrderDate",
+      "tables": [
+        "Orders",
+        "OrderCalendar"
+      ]
+    },
+    {
+      "field": "ProductID",
+      "tables": [
+        "Orders",
+        "Products"
+      ]
+    },
+    {
+      "field": "RequiredDate",
+      "tables": [
+        "Orders",
+        "RequiredCalendar"
+      ]
+    },
+    {
+      "field": "ShippedDate",
+      "tables": [
+        "Orders",
+        "ShippedCalendar"
+      ]
+    },
+    {
+      "field": "ShipperID",
+      "tables": [
+        "Orders",
+        "Shippers"
+      ]
+    },
+    {
+      "field": "SupplierID",
+      "tables": [
+        "Orders",
+        "Suppliers"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Description des tables d'une application Qlik",
+  "type": "object",
+  "required": ["app", "tables"],
+  "properties": {
+    "app": { "type": "string", "description": "Nom du fichier .qvf décrit" },
+    "source": { "type": "string", "description": "D'où vient cette description (script, en-têtes QVD, saisie manuelle)" },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "role", "fields"],
+        "properties": {
+          "name": { "type": "string" },
+          "role": { "enum": ["table", "mapping", "generated"], "description": "table : table du modèle ; mapping : table Mapping (ApplyMap) ; generated : générée par script (calendrier, AutoGenerate)" },
+          "sourceQvd": { "type": "string" },
+          "generatedBy": { "type": "string" },
+          "rowCount": { "type": "integer", "description": "NoOfRecords de l'en-tête QVD, si connu" },
+          "fields": { "$ref": "#/$defs/fields" },
+          "joins": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type", "fields"],
+              "properties": {
+                "type": { "enum": ["LEFT JOIN", "INNER JOIN", "RIGHT JOIN", "OUTER JOIN", "JOIN", "CONCATENATE", "KEEP"] },
+                "sourceQvd": { "type": "string" },
+                "fields": { "$ref": "#/$defs/fields" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "associations": {
+      "type": "array",
+      "description": "Champs de même nom présents dans plusieurs tables : Qlik les associe automatiquement",
+      "items": {
+        "type": "object",
+        "required": ["field", "tables"],
+        "properties": {
+          "field": { "type": "string" },
+          "tables": { "type": "array", "items": { "type": "string" }, "minItems": 2 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "description": "Nom du champ dans le modèle Qlik" },
+          "sourceField": { "type": "string", "description": "Nom dans la source quand le champ est renommé (AS)" },
+          "expression": { "type": "string", "description": "Expression Qlik quand le champ est calculé" },
+          "type": { "enum": ["integer", "decimal", "double", "string", "date", "timestamp", "boolean", "binary"], "description": "Type cible, à déduire des en-têtes QVD et des valeurs" },
+          "nullable": { "type": "boolean" },
+          "description": { "type": "string" }
+        }
+      }
+    }
+  }
+}

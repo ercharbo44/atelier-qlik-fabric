@@ -1,0 +1,41 @@
+// Exporte toutes les tables du modèle d'une application Qlik (.qvf)
+// en fichiers Parquet (ou QVD), plus la liste des champs.
+//
+// Utilisation : dans une NOUVELLE application Qlik Sense (Desktop ou Enterprise),
+// coller ce script dans l'éditeur de chargement, adapter les deux connexions,
+// puis recharger.
+//   - lib://Apps   : dossier qui contient le .qvf à exporter
+//   - lib://Export : dossier de sortie
+//
+// BINARY doit être la toute première instruction du script.
+
+Binary [lib://Apps/Hands_on_Tutorial - Ch06 - end.qvf];
+
+SET vExportPath = 'lib://Export/';
+SET vFormat     = 'parquet';     // 'parquet' ou 'qvd' selon la version de Qlik
+
+// Nombre de tables du modèle, figé avant de créer la table _Schema
+LET vNbTables = NoOfTables();
+
+// 1. Liste des tables et des champs (sert à compléter source/schemas/*.tables.json)
+FOR i = 0 TO $(vNbTables) - 1
+    LET vTable = TableName($(i));
+    FOR j = 1 TO NoOfFields('$(vTable)')
+        _Schema:
+        LOAD
+            '$(vTable)'                          AS TableName,
+            $(j)                                 AS FieldPosition,
+            FieldName($(j), '$(vTable)')         AS FieldName,
+            NoOfRows('$(vTable)')                AS TableRows
+        AUTOGENERATE 1;
+    NEXT j
+NEXT i
+
+// 2. Export de chaque table du modèle
+FOR i = 0 TO $(vNbTables) - 1
+    LET vTable = TableName($(i));
+    STORE [$(vTable)] INTO [$(vExportPath)$(vTable).$(vFormat)] ($(vFormat));
+NEXT i
+
+STORE _Schema INTO [$(vExportPath)_schema.csv] (txt, delimiter is ',');
+DROP TABLE _Schema;

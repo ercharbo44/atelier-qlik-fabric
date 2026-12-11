@@ -1,0 +1,63 @@
+# Spécification de la cible Microsoft Fabric
+# Les valeurs <A_RENSEIGNER> doivent être fournies avant le lab 03.
+# Les agents lisent ce fichier ; ils n'inventent aucun nom absent d'ici.
+
+tenant:
+  id: <A_RENSEIGNER>
+
+workspace:
+  name: <A_RENSEIGNER>               # ex. ws-qlik-migration-dev
+  capacity: <A_RENSEIGNER>           # nom de la capacité Fabric (SKU F)
+  environment: dev                   # dev | test | prod
+  git:
+    provider: <A_RENSEIGNER>         # AzureDevOps | GitHub
+    repository: <A_RENSEIGNER>
+    branch: main
+    folder: /fabric                  # dossier du dépôt synchronisé avec le workspace
+
+lakehouse:
+  name: lh_qlik_migration
+  schemas_enabled: true
+  layers:
+    raw:                             # copie fidèle des QVD
+      schema: raw
+      table_naming: "{qvd_name_snake}"          # Orders.QVD -> raw.orders
+    curated:                         # tables du modèle, après transformation
+      schema: curated
+      table_naming: "{qlik_table_snake}"        # table Qlik Orders -> curated.orders
+  files_landing: Files/qlik_extract   # Parquet extraits du QVF (lab 01), un sous-dossier par app
+  files_landing_qvd: Files/qvd       # QVD d'origine, si disponibles
+
+notebooks:
+  language: pyspark
+  naming: "nb_{app_slug}_{step}"     # ex. nb_hands_on_tutorial_ch06_end_raw
+  steps:
+    - raw                            # QVD -> Delta raw
+    - curated                        # transformations du script Qlik -> Delta curated
+    - calendar                       # table de dates
+  python_packages:
+    - pyqvd                          # seulement si des QVD d'origine sont fournis
+
+semantic_model:
+  name: "sm_{app_slug}"
+  storage_mode: DirectLake           # Direct Lake sur les tables curated
+  culture: fr-FR
+  date_table: curated.dim_date       # une seule table de dates (voir lab 04)
+  measure_folder_from_qlik: true     # reprendre les groupes de la bibliothèque Qlik
+
+report:
+  name: "rpt_{app_slug}"
+  format: PBIR
+  # Lien vers le modèle dans definition.pbir. Vérifié par tools/check_pbir_binding.py
+  dataset_reference: byPath          # byPath (même dépôt) | byConnection (modèle publié)
+  dataset_path: "../sm_{app_slug}.SemanticModel"
+  theme: <OPTIONNEL>
+  one_page_per_qlik_sheet: true
+
+security:
+  rls_required: <A_RENSEIGNER>       # true si l'app Qlik a une section access
+  rls_owner: <A_RENSEIGNER>          # personne qui valide les règles
+
+parity:
+  tolerance_absolute: 0.01
+  tolerance_relative: 0.0001
